@@ -3,38 +3,59 @@
 **Typed client for the public [Excalidraw Plus REST API](https://plus.excalidraw.com/docs/api), built on
 [`excalidraw-document`](https://docs.rs/excalidraw-document).**
 
-All 27 documented operations. Scene payloads are `excalidraw_document::plus`
-types, unchanged, so a download and an upload are the same preserving document
-model the rest of this workspace uses.
+Build requests and decode responses for all 27 documented operations. Downloads
+and uploads use the same `excalidraw_document::plus` types as the rest of
+[excalidraw-rs](https://github.com/sagikazarmark/excalidraw-rs).
 
-## No I/O by default
+## Quick start
 
-The default build constructs requests and decodes responses as bytes:
+This crate is not yet published. With Rust **1.97+**, clone `excalidraw-rs`
+next to your binary project and add this path to your project's `Cargo.toml`:
 
-<!-- Not compiled: `status`, `headers` and `body` come from the caller's own
-     HTTP stack, so this sketch has no self-contained form. -->
-```rust,ignore
-use excalidraw_api::{Operation, SceneId, op};
-
-let op = op::GetSceneContent { scene: SceneId::new("abc123")? };
-let request = op.request()?;
-assert_eq!(request.relative_url(), "/scenes/abc123/content");
-
-// Send it with whatever HTTP stack you already have, then hand the result back:
-let output = op.decode(status, &headers, &body)?;
+```toml
+[dependencies]
+excalidraw-api = { path = "../excalidraw-rs/crates/excalidraw-api" }
 ```
 
-Enable `client` for an async client, or `blocking` for a synchronous one. Both
-are thin wrappers over the same `Operation` implementations, so error mapping is
-identical whichever transport you use.
+In `src/main.rs`, build a scene request without a network connection or API key:
 
-| Feature | Adds |
-| --- | --- |
-| *(default)* | request building and response decoding only |
-| `client` | `reqwest` (async) plus a `ring` cryptography provider |
-| `blocking` | `reqwest`'s blocking client; implies `client` |
-| `retry` | bounded backoff for `429` and `5xx` on replayable operations |
-| `client-core` | transport without a provider, for callers who install their own |
+```rust
+use excalidraw_api::{Operation, SceneId, op};
+
+fn main() -> Result<(), excalidraw_api::Error> {
+    let op = op::GetSceneContent { scene: SceneId::new("abc123")? };
+    let request = op.request()?;
+    println!("{}", request.relative_url());
+    Ok(())
+}
+```
+
+Run `cargo run`. It prints `/scenes/abc123/content`. With your own HTTP stack,
+pass the response to `op.decode(status, &headers, &body)`.
+
+## Examples
+
+From the repository root, try the [offline pipeline](examples/offline_pipeline.rs)
+against a saved response, or [render a chart](examples/publish_chart.rs) and
+preview its replacement request. Without a scene ID neither command sends data.
+
+```bash
+cargo run --locked -p excalidraw-api --example offline_pipeline
+cargo run --locked -p excalidraw-api --features blocking --example publish_chart
+```
+
+## Feature flags
+
+No features are enabled by default. Both clients use the same `Operation`
+implementations and error mapping as the offline API.
+
+| Feature | Default | Description |
+|---|:---:|---|
+| `client` | | Async `reqwest` client with `provider-ring` |
+| `blocking` | | Synchronous `reqwest` client; enables `client` |
+| `retry` | | Bounded backoff for `429` and `5xx` on replayable operations; enables `client` |
+| `client-core` | | HTTP transport without a cryptography provider |
+| `provider-ring` | | Enables `client-core` and installs the `ring` provider |
 
 `reqwest` is built with `rustls-no-provider`, so `aws-lc-sys` and its cmake build
 stay out of the tree; `client` then installs `ring`, which needs only a C
@@ -45,24 +66,34 @@ something like `rustls::crypto::aws_lc_rs::default_provider().install_default()`
 before constructing a client. Nothing installs one for you in that
 configuration, and reqwest panics on the first request without one.
 
+## Compatibility
+
+The API is in public beta. Payloads and response shapes can change.
+`OPENAPI_SNAPSHOT` identifies the [pinned contract](tests/fixtures/README.md)
+checked by [the snapshot tests](tests/openapi_snapshot.rs).
+
 ## Download, convert, upload
 
-<!-- Not compiled: needs the `blocking` feature, a key and a live server. The
-     `offline_pipeline` example below is the executable form of this flow. -->
+Add `features = ["blocking"]` to the path dependency above. Set
+`EXCALIDRAW_API_KEY` in your environment and supply a scene ID you have
+permission to overwrite. This example replaces the **entire scene** and
+can overwrite concurrent edits.
+
 ```rust,ignore
 use excalidraw_api::{ApiKey, SceneId, op, scene_content::{self, Embedding}};
 
-let client = excalidraw_api::blocking::Client::new(ApiKey::from_env()?)?;
-let scene = SceneId::new("abc123")?;
-
-let downloaded = client.send(op::GetSceneContent { scene: scene.clone() })?;
-let body = scene_content::into_replacement(downloaded, Embedding::RequireComplete)?;
-let replaced = client.send(op::ReplaceSceneContent { scene, body })?;
-println!("{}", replaced.scene_version());
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let client = excalidraw_api::blocking::Client::new(ApiKey::from_env()?)?;
+    let scene = SceneId::new(std::env::var("EXCALIDRAW_SCENE_ID")?)?;
+    let downloaded = client.send(op::GetSceneContent { scene: scene.clone() })?;
+    let body = scene_content::into_replacement(downloaded, Embedding::RequireComplete)?;
+    let replaced = client.send(op::ReplaceSceneContent { scene, body })?;
+    println!("{}", replaced.scene_version());
+    Ok(())
+}
 ```
 
-`cargo run -p excalidraw-api --example offline_pipeline` shows the same flow
-against a committed fixture, with no network and no key.
+Set `EXCALIDRAW_SCENE_ID` to the target scene ID before running `cargo run`.
 
 ## What the conversion policy protects you from
 
@@ -93,7 +124,13 @@ against a committed fixture, with no network and no key.
 A document produced by this workspace's own generators already satisfies the
 transport profile and projects with zero changes.
 
-## Deliberate limits
+## Security considerations
+
+`ApiKey` redacts its value in `Debug` and `Display`. Keep the bearer key on a
+trusted host and keep authorization headers out of logs. Your application must
+decide which callers may read or replace each scene.
+
+## Limitations
 
 - **No element model.** The published element schema is literally `{}` for both
   reads and writes, so elements stay preserving records.
@@ -117,19 +154,17 @@ transport profile and projects with zero changes.
   for an `Option`; catching removals is the drift check's job.
 - No MCP client, no scene history, no key provisioning, no local reconciliation.
 
-The API is public beta and its own documentation reserves the right to change
-payloads and response shapes. Every contract here was transcribed from a pinned
-artifact recorded in `OPENAPI_SNAPSHOT` and committed under `tests/fixtures/`;
-`tests/openapi_snapshot.rs` asserts the crate against it.
-
-Run `cargo test -p excalidraw-api --all-features`. No test needs a network or an
-API key.
-
 ## License
 
 Licensed under either of
 
-- Apache License, Version 2.0 ([LICENSE-APACHE](LICENSE-APACHE) or <http://www.apache.org/licenses/LICENSE-2.0>)
-- MIT license ([LICENSE-MIT](LICENSE-MIT) or <http://opensource.org/licenses/MIT>)
+- Apache License, Version 2.0 ([LICENSE-APACHE](LICENSE-APACHE) or <https://www.apache.org/licenses/LICENSE-2.0>)
+- MIT license ([LICENSE-MIT](LICENSE-MIT) or <https://opensource.org/licenses/MIT>)
 
 at your option.
+
+### Contribution
+
+Unless you explicitly state otherwise, any contribution intentionally submitted
+for inclusion in the work by you, as defined in the Apache-2.0 license, shall be
+dual licensed as above, without any additional terms or conditions.

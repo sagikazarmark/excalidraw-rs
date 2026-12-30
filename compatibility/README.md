@@ -2,7 +2,7 @@
 
 From the repository root, with Docker running:
 
-```sh
+```bash
 devenv shell -- just compatibility    # all charts and both document profiles
 devenv shell -- just charts           # all chart suites
 devenv shell -- just charts links     # or composition, library, callouts
@@ -19,28 +19,24 @@ The pinned Playwright container runs `npm ci` and serves the editor with its own
 font assets. Keep the image in `run.sh`, `playwright-core` in `package.json`
 and the Chromium version in `verify.mjs` in sync.
 
-Phase 3 also requires `cargo run --locked --example two_series -- <fresh-directory>`
+The [group checks](groups.mjs) require `cargo run --locked --example two_series -- <fresh-directory>`
 and `SERIES_DIR=<that-directory>` (default `output/two-series`). `groups.mjs` exercises
-native selection/recolor/group and browser clipboard composition. Full commands
-and evidence are in [Phase 3](../docs/phase-3/README.md).
+native selection/recolor/group and browser clipboard composition.
 
-Phase 4 also requires the `bars`, `scatter`, and release-mode `probes` examples.
+For performance measurements, generate the `bars`, `scatter`, and release-mode `probes` examples.
 `marks.mjs` checks individual native mark editing; `probes.mjs` records load,
 pan, selection, and save/reopen behavior alongside Rust generation diagnostics.
-See [Phase 4 commands and budgets](../docs/phase-4/README.md).
 
-Phase 5 also requires `area`, `pie`, `donut`, and `filled_gallery` examples.
+The [fill checks](fills.mjs) use the `area`, `pie`, `donut`, and `filled_gallery` examples.
 `fills.mjs` exercises native filled-path edits, independent endpoint re-closing,
 inner/outer donut arcs, legend selection, and official SVG fill after save/reopen.
-See [Phase 5 commands and endpoint limitation](../docs/phase-5/README.md).
 
-Do not use `docs/phase-1/line.raw.excalidraw` as a typography reference: it captures
-the intentionally approximate first milestone. Reproduce current fixtures with
+Reproduce current typography fixtures with
 `cargo run --locked --example gallery -- <fresh-directory>`.
 
 ## Right-continuous steps and ECDFs
 
-```sh
+```bash
 cargo run --locked --release --example steps -- target/steps-acceptance.excalidraw
 STEPS_ONLY=1 STEPS_FILE=target/steps-acceptance.excalidraw \
 nix-shell compatibility/shell.nix --run 'node compatibility/verify.mjs'
@@ -79,7 +75,7 @@ Cartesian helper convention.
 
 ## Explicit-bin histograms
 
-```sh
+```bash
 cargo run --locked --release --example histogram -- target/histogram-acceptance.excalidraw
 HISTOGRAM_ONLY=1 HISTOGRAM_FILE=target/histogram-acceptance.excalidraw \
 nix-shell compatibility/shell.nix --run 'node compatibility/verify.mjs'
@@ -140,7 +136,7 @@ only to solid fills, with hachure/cross-hatch acceptance regressions.
 
 ## Caller-supplied bands
 
-```sh
+```bash
 cargo run --locked --release --example bands -- target/bands-acceptance.excalidraw
 BANDS_ONLY=1 BANDS_FILE=target/bands-acceptance.excalidraw \
 nix-shell compatibility/shell.nix --run 'node compatibility/verify.mjs'
@@ -184,7 +180,7 @@ Spec review found no implementation defects or scope creep.
 
 ## Caller-supplied error bars
 
-```sh
+```bash
 cargo run --locked --release --example error_bars -- target/error-bars-acceptance.excalidraw
 ERROR_BARS_ONLY=1 ERROR_BARS_FILE=target/error-bars-acceptance.excalidraw \
 nix-shell compatibility/shell.nix --run 'node compatibility/verify.mjs'
@@ -229,7 +225,7 @@ checks passed. No dependency features changed.
 
 ## Native arrow callouts
 
-```sh
+```bash
 cargo run --locked --example callouts -- target/callouts-acceptance.excalidraw
 CALLOUTS_ONLY=1 CALLOUTS_FILE=target/callouts-acceptance.excalidraw \
 nix-shell compatibility/shell.nix --run 'node compatibility/verify.mjs'
@@ -271,7 +267,7 @@ is deferred; existing suites retain their own expected-scene comparisons.
 
 ## Chart annotations
 
-```sh
+```bash
 cargo run --locked --example annotations -- target/annotations-acceptance.excalidraw
 ANNOTATIONS_ONLY=1 ANNOTATIONS_FILE=target/annotations-acceptance.excalidraw \
 nix-shell compatibility/shell.nix --run 'node compatibility/verify.mjs'
@@ -310,7 +306,7 @@ to keep each renderer's layer insertion points explicit.
 
 Generate a fresh protected comparison/probe directory, then run the focused suite:
 
-```sh
+```bash
 cargo run --locked --release --example series_dashes -- target/dash-acceptance
 SERIES_DASHES_ONLY=1 SERIES_DASHES_DIR=target/dash-acceptance \
 nix-shell compatibility/shell.nix --run 'node compatibility/verify.mjs'
@@ -371,7 +367,7 @@ Generate the protected same-color comparison before the full harness.
 `SERIES_STYLES_FILE` defaults to `series_styles.excalidraw` in the repository root.
 Run this slice alone with a fresh output path:
 
-```sh
+```bash
 cargo run --locked --example series_styles -- target/series-styles-acceptance.excalidraw
 SERIES_STYLES_ONLY=1 SERIES_STYLES_FILE=target/series-styles-acceptance.excalidraw \
 nix-shell compatibility/shell.nix --run 'node compatibility/verify.mjs'
@@ -430,7 +426,7 @@ Generate the protected three-category/two-series fixture before the full harness
 `HORIZONTAL_BARS_FILE` defaults to `horizontal_bars.excalidraw` in the repository
 root. Run this slice alone with a fresh output path:
 
-```sh
+```bash
 cargo run --locked --example horizontal_bars -- target/horizontal-bars-acceptance.excalidraw
 HORIZONTAL_BARS_ONLY=1 HORIZONTAL_BARS_FILE=target/horizontal-bars-acceptance.excalidraw \
 nix-shell compatibility/shell.nix --run 'node compatibility/verify.mjs'
@@ -462,7 +458,7 @@ Generate the protected irregular-observation example before the full harness.
 `DATE_AXES_FILE` defaults to `date_axes.excalidraw` in the repository root. Run
 this slice alone with a fresh output path:
 
-```sh
+```bash
 cargo run --locked --example date_axes -- target/date-axes-acceptance.excalidraw
 DATE_AXES_ONLY=1 DATE_AXES_FILE=target/date-axes-acceptance.excalidraw \
 nix-shell compatibility/shell.nix --run 'node compatibility/verify.mjs'
@@ -496,7 +492,7 @@ Generate the protected four-panel fixture before the full harness. `LOG_AXES_FIL
 defaults to `log_axes.excalidraw` in the repo root. Run this slice alone with a
 fresh output path:
 
-```sh
+```bash
 cargo run --locked --example log_axes -- target/log-axes-acceptance.excalidraw
 LOG_AXES_ONLY=1 LOG_AXES_FILE=target/log-axes-acceptance.excalidraw \
 nix-shell compatibility/shell.nix --run 'node compatibility/verify.mjs'
@@ -527,7 +523,7 @@ Generate the protected explicit-range comparison before the full harness.
 `LAYOUT_FILE` defaults to `layout.excalidraw` in the repo root. Run this slice alone
 using a fresh output path:
 
-```sh
+```bash
 cargo run --locked --example layout -- target/layout-acceptance.excalidraw
 LAYOUT_ONLY=1 LAYOUT_FILE=target/layout-acceptance.excalidraw \
 nix-shell compatibility/shell.nix --run 'node compatibility/verify.mjs'
@@ -564,7 +560,7 @@ Generate the protected three-panel comparison before running the full harness.
 `AUTO_RANGES_FILE` defaults to `auto_ranges.excalidraw` in the repo root. Run this
 slice alone using a fresh output path:
 
-```sh
+```bash
 cargo run --locked --example auto_ranges -- target/auto-ranges-acceptance.excalidraw
 AUTO_RANGES_ONLY=1 AUTO_RANGES_FILE=target/auto-ranges-acceptance.excalidraw \
 nix-shell compatibility/shell.nix --run 'node compatibility/verify.mjs'
@@ -589,7 +585,7 @@ Generate `composition` and `decorations` examples before running the full harnes
 `COMPOSITION_FILE` and `DECORATIONS_DIR` default to `composition.excalidraw` and
 `decorations` in the repo root. To run this slice alone:
 
-```sh
+```bash
 cargo run --locked --example composition -- target/composition.excalidraw
 cargo run --locked --example decorations -- target/decorations
 COMPOSITION_ONLY=1 COMPOSITION_FILE=target/composition.excalidraw \
@@ -622,7 +618,7 @@ The local report and generated evidence are in
 Generate the protected `library` example before the full harness. `LIBRARY_DIR`
 defaults to `library` in the repo root. Run this slice alone with fresh paths:
 
-```sh
+```bash
 cargo run --locked --example library -- target/library-acceptance
 LIBRARY_ONLY=1 LIBRARY_DIR=target/library-acceptance \
 nix-shell compatibility/shell.nix --run 'node compatibility/verify.mjs'
@@ -667,7 +663,7 @@ chart. Its `example.org` report URL is a placeholder. Generate it before the ful
 harness; `LINKED_FILE` defaults to `linked_chart.excalidraw` in the repo root.
 The library fixture now has one linked label per latency panel; regenerate it too.
 
-```sh
+```bash
 cargo run --locked --example linked_chart -- target/linked-acceptance.excalidraw
 cargo run --locked --example library -- target/linked-library-acceptance
 LINKS_ONLY=1 LINKED_FILE=target/linked-acceptance.excalidraw \
@@ -707,7 +703,7 @@ Generate the protected method-note demo and typography corpus before the full
 harness. `NOTE_FILE` and `NOTE_GALLERY_FILE` default to `method_note.excalidraw`
 and `note_gallery.excalidraw` in the repository root. Use fresh output paths:
 
-```sh
+```bash
 cargo run --locked --example method_note -- target/method-note-acceptance.excalidraw
 cargo run --locked --example note_gallery -- target/note-gallery-acceptance.excalidraw
 cargo run --locked --example library -- target/note-library-acceptance
@@ -764,7 +760,7 @@ Generate the protected chart-and-note example and corpus before the full harness
 `UNITS_FILE` defaults to `units.excalidraw`; the corpus lives in `GALLERY_DIR`.
 Run this slice alone with fresh paths:
 
-```sh
+```bash
 cargo run --locked --example gallery -- target/units-gallery
 cargo run --locked --example units -- target/units-acceptance.excalidraw
 UNITS_ONLY=1 GALLERY_DIR=target/units-gallery \

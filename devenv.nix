@@ -3,6 +3,7 @@
 {
   packages = with pkgs; [
     just
+    actionlint
     curl
     jq
 

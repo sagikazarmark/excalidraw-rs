@@ -31,7 +31,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - &devenv
+      - &setup-devenv
         name: Set up devenv
         uses: sagikazarmark/setup-devenv@e37feb35a23781b60257c52d6ecdffb1dfbd3247 # v0.5.0
 
@@ -51,10 +51,13 @@ jobs:
 
     steps:
       - *checkout
-      - *devenv
+      - *setup-devenv
 
       - name: Check formatting
         run: just fmt
+
+      - name: Lint workflows
+        run: just actionlint
 
   check:
     name: Check
@@ -62,7 +65,7 @@ jobs:
 
     steps:
       - *checkout
-      - *devenv
+      - *setup-devenv
       - *rust-cache
 
       - name: Check feature combinations
@@ -74,7 +77,7 @@ jobs:
 
     steps:
       - *checkout
-      - *devenv
+      - *setup-devenv
       - *rust-cache
 
       - name: Clippy
@@ -86,7 +89,7 @@ jobs:
 
     steps:
       - *checkout
-      - *devenv
+      - *setup-devenv
       - *rust-cache
 
       - name: Run tests
@@ -98,7 +101,7 @@ jobs:
 
     steps:
       - *checkout
-      - *devenv
+      - *setup-devenv
       - *rust-cache
 
       - name: Build documentation
@@ -110,10 +113,13 @@ jobs:
 
     steps:
       - *checkout
-      - *devenv
+      - *setup-devenv
 
       - name: Audit dependencies
         run: just audit
+
+      - name: Check dependency policies
+        run: just deny
 
   fonts:
     name: Fonts
@@ -121,7 +127,7 @@ jobs:
 
     steps:
       - *checkout
-      - *devenv
+      - *setup-devenv
 
       - name: Verify the Excalifont metrics asset
         run: just check-fonts
@@ -137,11 +143,13 @@ jobs:
 
     steps:
       - *checkout
-      - *devenv
+      - *setup-devenv
       - *rust-cache
 
       - name: Check editor compatibility
-        run: just ${{ matrix.suite }}
+        env:
+          SUITE: ${{ matrix.suite }}
+        run: just "$SUITE"
 
       - name: Upload failure evidence
         if: failure()

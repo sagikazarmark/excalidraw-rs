@@ -10,11 +10,11 @@ keywords = ["excalidraw", "plotters", "backend", "drawing", "visualization"]
 categories = ["visualization", "graphics"]
 
 [dependencies]
-excalidraw-document = { path = "../excalidraw-document", version = "0.2.0" }
+excalidraw-document = { workspace = true }
 
 plotters-backend = { workspace = true }
 rustybuzz = "=0.20.1"
-serde = { version = "1", features = ["derive"] }
+serde = { workspace = true }
 serde_json = { workspace = true }
 url = "2"
 uuid = { version = "1", features = ["v4"] }
@@ -22,3 +22,6 @@ uuid = { version = "1", features = ["v4"] }
 [dev-dependencies]
 plotters = { workspace = true }
 tempfile = { workspace = true }
+
+[lints]
+workspace = true
