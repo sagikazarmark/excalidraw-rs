@@ -1,4 +1,20 @@
 // Shared native interactions; each suite still predicts and checks its own scene.
+export async function focusVertex(page, element, index) {
+  const [dx, dy] = element.points[index];
+  const zoom = 8;
+  const viewport = {
+    zoom: { value: zoom },
+    scrollX: 600 / zoom - element.x - dx,
+    scrollY: 400 / zoom - element.y - dy,
+  };
+  await page.evaluate(appState => window.editor.updateScene({ appState }), viewport);
+  // A click before the viewport update commits can leave the editor at the old zoom.
+  await page.waitForFunction(({ zoom, scrollX, scrollY }) => {
+    const state = window.editor.getAppState();
+    return state.zoom.value === zoom.value && state.scrollX === scrollX && state.scrollY === scrollY;
+  }, viewport);
+}
+
 export function waitForSelection(page, ids) {
   return page.waitForFunction(ids => {
     const selected = Object.keys(window.editor.getAppState().selectedElementIds)

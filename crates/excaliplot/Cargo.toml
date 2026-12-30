@@ -10,7 +10,7 @@ keywords = ["excalidraw", "plotters", "chart", "drawing", "visualization"]
 categories = ["visualization", "graphics"]
 
 [dependencies]
-plotters-excalidraw = { path = "../plotters-excalidraw", version = "0.2.0" }
+plotters-excalidraw = { workspace = true }
 
 chrono = { version = "0.4", default-features = false, features = ["std"] }
 plotters = { workspace = true }
@@ -19,3 +19,6 @@ plotters-backend = { workspace = true }
 [dev-dependencies]
 serde_json = { workspace = true }
 tempfile = { workspace = true }
+
+[lints]
+workspace = true

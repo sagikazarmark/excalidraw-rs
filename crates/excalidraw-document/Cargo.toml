@@ -19,22 +19,28 @@ crc32fast = { version = "1", optional = true }
 flate2 = { version = "1", optional = true }
 roxmltree = { version = "0.21", optional = true }
 ryu-js = "1"
-serde = { version = "1", features = ["derive"] }
-serde_json = { version = "1", features = ["arbitrary_precision", "raw_value"] }
+serde = { workspace = true }
+serde_json = { workspace = true, features = ["arbitrary_precision", "raw_value"] }
 
 [dev-dependencies]
 proptest = "1"
 
-[[bench]]
-name = "document"
-harness = false
-path = "tests/performance/document.rs"
-
-[[bench]]
-name = "authoring"
-harness = false
-path = "tests/performance/authoring.rs"
-
 [[example]]
 name = "embedded"
 required-features = ["embedded"]
+
+[[bench]]
+name = "authoring"
+path = "tests/performance/authoring.rs"
+harness = false
+
+[[bench]]
+name = "document"
+path = "tests/performance/document.rs"
+harness = false
+
+[lints]
+workspace = true
+
+[package.metadata.docs.rs]
+all-features = true

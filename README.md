@@ -1,51 +1,45 @@
 # excalidraw-rs
 
-[![GitHub Workflow Status](https://img.shields.io/github/actions/workflow/status/sagikazarmark/excalidraw-rs/ci.yaml?style=flat-square)](https://github.com/sagikazarmark/excalidraw-rs/actions/workflows/ci.yaml)
+[![CI](https://img.shields.io/github/actions/workflow/status/sagikazarmark/excalidraw-rs/ci.yaml?style=flat-square&label=CI)](https://github.com/sagikazarmark/excalidraw-rs/actions/workflows/ci.yaml)
 [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/sagikazarmark/excalidraw-rs/badge?style=flat-square)](https://securityscorecards.dev/viewer/?uri=github.com/sagikazarmark/excalidraw-rs)
 [![crates.io](https://img.shields.io/crates/v/excaliplot?style=flat-square)](https://crates.io/crates/excaliplot)
 [![docs.rs](https://img.shields.io/docsrs/excaliplot?style=flat-square)](https://docs.rs/excaliplot)
+[![Rust version](https://img.shields.io/crates/msrv/excaliplot?style=flat-square)](https://crates.io/crates/excaliplot)
 
 **Editable native [Excalidraw](https://excalidraw.com) charts and documents in Rust.**
 
 Generate charts as native shapes and text, then open them in Excalidraw to move,
 recolor, and annotate them. Generation runs entirely in Rust.
 
-## Choose a crate
+[Examples](crates/excaliplot/examples/) · [Documentation](#documentation) · [API reference](https://docs.rs/excaliplot)
 
-| Crate | Use it for |
-| --- | --- |
-| [`excaliplot`](crates/excaliplot/README.md) | Ready-made charts with validated data, measured layout, legends, and annotations. |
-| [`plotters-excalidraw`](crates/plotters-excalidraw/README.md) | An Excalidraw backend for ordinary Plotters code, plus scene composition and export. |
-| [`excalidraw-document`](crates/excalidraw-document/README.md) | Preserving, inspecting, editing, validating, and authoring scene/library JSON with typed fields and explicit editor profiles. |
-| [`excalidraw-api`](crates/excalidraw-api/README.md) | Reading and writing scenes in an Excalidraw Plus workspace over the public REST API. |
+## Features
 
-Chart helpers include lines, scatter, bars, areas, pie/donut, supplied bands and
-error bars, histograms, and steps/ECDFs. They support numeric and calendar axes,
-sketch styling, grouping, borders, frames, and native library export.
+- 📈 **Ready-made charts** — Plot lines, bars, scatter points, areas, histograms, steps, pies, and donuts with numeric or calendar axes where applicable.
+- 📐 **Measured layout** — Add legends, annotations, bands, and error bars to your data.
+- 🎨 **Plotters backend** — Export existing vector drawings as editable Excalidraw elements.
+- 🧩 **Scene composition** — Group drawings, add borders and frames, or save reusable library items.
+- 📝 **Document editing** — Change typed fields while preserving unknown JSON data and validate against a specific editor version.
+- ☁️ **Excalidraw Plus** — Build requests offline or use the optional HTTP client to read and write hosted scenes from the source checkout.
 
-The workspace is at **0.2.0** with a pre-1.0 API. The instructions below run
-the examples from a checkout.
+## Crates
 
-## Run the first chart
+| Crate | Description | Version | Documentation |
+|---|---|---|---|
+| [`excaliplot`](crates/excaliplot/) | Build charts from data | [![crates.io](https://img.shields.io/crates/v/excaliplot?style=flat-square)](https://crates.io/crates/excaliplot) | [![docs.rs](https://img.shields.io/docsrs/excaliplot?style=flat-square)](https://docs.rs/excaliplot) |
+| [`plotters-excalidraw`](crates/plotters-excalidraw/) | Draw directly with Plotters | [![crates.io](https://img.shields.io/crates/v/plotters-excalidraw?style=flat-square)](https://crates.io/crates/plotters-excalidraw) | [![docs.rs](https://img.shields.io/docsrs/plotters-excalidraw?style=flat-square)](https://docs.rs/plotters-excalidraw) |
+| [`excalidraw-document`](crates/excalidraw-document/) | Read, edit, and validate scenes and libraries | [![crates.io](https://img.shields.io/crates/v/excalidraw-document?style=flat-square)](https://crates.io/crates/excalidraw-document) | [![docs.rs](https://img.shields.io/docsrs/excalidraw-document?style=flat-square)](https://docs.rs/excalidraw-document) |
+| [`excalidraw-api`](crates/excalidraw-api/) | Access the Excalidraw Plus REST API | *Unreleased* | [Source guide](crates/excalidraw-api/README.md) |
 
-Requires Rust **1.97+** and Cargo. From a checkout:
+## Quick start
 
-```sh
-cargo run --locked -p excaliplot --example line
+With Rust **1.97+** and Cargo, add `excaliplot` to a binary project:
+
+```bash
+cargo add excaliplot
 ```
 
-Open `output/line.excalidraw` at **excalidraw.com**. Examples create `output/`
-automatically and refuse to replace existing files. Pass `-- --overwrite` to
-explicitly replace generated output; save manual edits to a separate path.
-
-## Use your own data
-
-Add it as a dependency:
-
-```toml
-[dependencies]
-excaliplot = "0.2"
-```
+In `src/main.rs`, render three measurements and write the scene to disk:
 
 ```rust
 use excaliplot::{LineChart, Overwrite};
@@ -60,54 +54,90 @@ fn main() -> Result<(), excaliplot::Error> {
 }
 ```
 
-## Explore the examples
-
-```sh
-# A 30-panel feature tour
-cargo run --locked -p excaliplot --example feature_gallery
-# Draw directly with Plotters
-cargo run --locked -p plotters-excalidraw --example plotters_chart
+```bash
+cargo run
 ```
 
-Generate `output/operations-gallery.excalidraw` with
-`cargo run --locked --example operations_gallery`: 18 synthetic operational
-scenarios, each in three sketch styles.
-The [usage guide](docs/usage.md) covers individual charts, styling, composition,
-library items, and source links with runnable examples.
+Open `measurements.excalidraw` in [Excalidraw](https://excalidraw.com) and
+double-click the title to edit it. `Overwrite::Refuse` protects an existing file.
 
-## Support boundary
+## Examples
+
+Run these commands from the repository root:
+
+| Example | Description | Run |
+|---|---|---|
+| [Line](crates/excaliplot/examples/line.rs) | Generate `output/line.excalidraw` | `cargo run --locked -p excaliplot --example line` |
+| [Feature gallery](crates/excaliplot/examples/feature_gallery.rs) | Explore 30 panels of chart features | `cargo run --locked -p excaliplot --example feature_gallery` |
+| [Operations gallery](crates/excaliplot/examples/operations_gallery.rs) | Compare 18 synthetic scenarios in three sketch styles | `cargo run --locked -p excaliplot --example operations_gallery` |
+| [Plotters chart](crates/plotters-excalidraw/examples/plotters_chart.rs) | Use the backend directly | `cargo run --locked -p plotters-excalidraw --example plotters_chart` |
+| [Offline pipeline](crates/excalidraw-api/examples/offline_pipeline.rs) | Prepare Plus requests without an API key | `cargo run --locked -p excalidraw-api --example offline_pipeline` |
+
+Chart examples create `output/` automatically. Pass `-- --overwrite` to replace
+generated output. Save manual edits to a separate path.
+
+## Documentation
+
+| I want to… | Start here |
+|---|---|
+| Choose a chart and style its series | [Chart API](https://docs.rs/excaliplot) · [Series styles](crates/excaliplot/examples/series_styles.rs) |
+| Combine charts or export a library | [Composition](crates/excaliplot/examples/composition.rs) · [Library items](crates/excaliplot/examples/library.rs) |
+| Create shapes with bound text and arrows | [Programmatic authoring](crates/excalidraw-document/README.md#programmatic-authoring) |
+| Update a hosted scene | [Conversion policies](crates/excalidraw-api/README.md#what-the-conversion-policy-protects-you-from) |
+
+## Feature flags
+
+Both crates below have empty default feature sets.
+
+### `excalidraw-document`
+
+| Feature | Default | Description |
+|---|:---:|---|
+| `embedded` | | Embed and extract scene JSON in PNG and SVG files |
+
+```bash
+cargo add excalidraw-document --features embedded
+```
+
+### `excalidraw-api`
+
+The [source checkout](crates/excalidraw-api/README.md#quick-start) builds
+requests and decodes responses offline by default.
+
+| Feature | Default | Description |
+|---|:---:|---|
+| `client` | | Async HTTP client with `provider-ring` |
+| `blocking` | | Synchronous HTTP client; enables `client` |
+| `retry` | | Opt-in backoff for replayable requests; enables `client` |
+| `client-core` | | HTTP transport; install a rustls provider yourself when used alone |
+| `provider-ring` | | Enable `client-core` with the `ring` provider; requires a C compiler |
+
+## Compatibility
+
+The crates share a pre-1.0 version. The [browser checks](compatibility/README.md)
+use Excalidraw **0.18.1** and, for documents, a pinned source snapshot.
+Earlier chart checks used **0.18.0**.
+
+## Limitations
 
 - Chart/backend text uses normal Excalifont: printable ASCII plus `é`, `−`, `°`, and `±`.
 - Invalid data, unsupported drawing, and layouts that cannot fit return errors.
   Pixel drawing and bitmap output are unsupported.
 - Editing is one-way: native edits do not update Rust data or survive regeneration.
-- Compatibility is editor-version-specific. Current browser checks use Excalidraw
-  **0.18.1**, plus a pinned source snapshot for `excalidraw-document`; older chart
-  acceptance records used **0.18.0**. See the [browser harness](compatibility/README.md).
 
-## Documentation and development
+## Acknowledgements
 
-- [Documentation index](docs/README.md) — usage, architecture, compatibility, and design records.
-- API reference: [excaliplot](https://docs.rs/excaliplot),
-  [plotters-excalidraw](https://docs.rs/plotters-excalidraw),
-  [excalidraw-document](https://docs.rs/excalidraw-document).
-  Build locally with `cargo doc --locked --workspace --no-deps --open`.
-- Run `devenv shell -- just` to list recipes, or `devenv shell -- just ci` for all
-  pull request checks. The browser and font checks require Docker.
-- `just api-drift` compares the live Excalidraw Plus API with the reviewed fixture.
-  The [Live API workflow](.github/workflows/live.yaml) runs weekly and on demand.
-- [Releasing](docs/releasing.md) — version policy, verification, and publication order.
+The bundled Excalifont metrics asset is licensed separately under
+[SIL OFL 1.1](crates/plotters-excalidraw/assets/OFL.txt).
 
 ## License
 
 Licensed under either of
 
-- Apache License, Version 2.0 ([LICENSE-APACHE](LICENSE-APACHE) or <http://www.apache.org/licenses/LICENSE-2.0>)
-- MIT license ([LICENSE-MIT](LICENSE-MIT) or <http://opensource.org/licenses/MIT>)
+- Apache License, Version 2.0 ([LICENSE-APACHE](LICENSE-APACHE) or <https://www.apache.org/licenses/LICENSE-2.0>)
+- MIT license ([LICENSE-MIT](LICENSE-MIT) or <https://opensource.org/licenses/MIT>)
 
 at your option.
-
-The bundled font is licensed under [SIL OFL 1.1](crates/plotters-excalidraw/assets/OFL.txt).
 
 ### Contribution
 

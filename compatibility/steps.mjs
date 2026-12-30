@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { waitForSelection } from "./interactions.mjs";
+import { focusVertex, waitForSelection } from "./interactions.mjs";
 
 export async function verifySteps(page, results, compareScenes) {
   const json = await readFile(process.env.STEPS_FILE || path.join(import.meta.dirname, "../output/steps.excalidraw"), "utf8");
@@ -77,9 +77,7 @@ export async function verifySteps(page, results, compareScenes) {
     line.groupIds = [];
     await load(JSON.stringify({ type: "excalidraw", version: 2, elements: [line], appState: {}, files: {} }));
     const [dx, dy] = line.points[2];
-    await page.evaluate(({ line, dx, dy }) => window.editor.updateScene({ appState: {
-      zoom: { value: 8 }, scrollX: 75 - line.x - dx, scrollY: 50 - line.y - dy,
-    } }), { line, dx, dy });
+    await focusVertex(page, line, 2);
     await page.mouse.click(950, 700);
     await page.keyboard.press("Control+a");
     await page.getByRole("button", { name: "Edit line", exact: true }).click();

@@ -2,34 +2,79 @@
 
 [![crates.io](https://img.shields.io/crates/v/excalidraw-document?style=flat-square)](https://crates.io/crates/excalidraw-document)
 [![docs.rs](https://img.shields.io/docsrs/excalidraw-document?style=flat-square)](https://docs.rs/excalidraw-document)
+[![Rust version](https://img.shields.io/crates/msrv/excalidraw-document?style=flat-square)](https://crates.io/crates/excalidraw-document)
 
-**Preserving typed Excalidraw scene documents, validation and versioned export.**
+**Edit, validate, and export Excalidraw scenes and libraries without losing unknown JSON fields.**
 
 `excalidraw-document` preserves scene and library JSON with typed access to the complete
 wire-field vocabulary of Excalidraw **0.18.1** and source snapshot
 **afa3a653fc5d2b742adcbd5a6063187b056d2419**.
 
-## Install
+Part of [excalidraw-rs](https://github.com/sagikazarmark/excalidraw-rs).
 
-Requires Rust **1.97+**.
+## Quick start
 
-```toml
-[dependencies]
-excalidraw-document = "0.2"
+With Rust **1.97+**, add the crate to your binary project:
+
+```bash
+cargo add excalidraw-document
 ```
 
-## Quick Start
+In `src/main.rs`, move a rectangle and print the edited document:
 
 ```rust
 use excalidraw_document::{Document, Number, element};
 
-let input = br#"{"type":"excalidraw","elements":[{"type":"rectangle","id":"box","x":1,"future":{"retained":true}}]}"#;
-let mut document = Document::from_slice(input)?;
-document.edit_element(0, |shape| {
-    shape.set(element::X, Number::from_f64(42.5)?)
-})?;
-let output = document.to_vec_pretty()?;
-# Ok::<(), excalidraw_document::Error>(())
+fn main() -> Result<(), excalidraw_document::Error> {
+    let input = br#"{
+        "type": "excalidraw",
+        "elements": [{"type":"rectangle","id":"box","x":1,"future":{"retained":true}}]
+    }"#;
+    let mut document = Document::from_slice(input)?;
+    document.edit_element(0, |shape| {
+        shape.set(element::X, Number::from_f64(42.5)?)
+    })?;
+    let output = document.to_vec_pretty()?;
+    println!("{}", String::from_utf8_lossy(&output));
+    Ok(())
+}
+```
+
+Run `cargo run`. The rectangle's `x` is now `42.5`, and the unknown `future`
+object is still present.
+
+## Examples
+
+From the workspace, run the [diagram example](examples/authored_diagram.rs)
+to create two labeled boxes and a bound arrow, then replace one label:
+
+```bash
+cargo run --locked -p excalidraw-document --example authored_diagram -- release > diagram.excalidraw
+```
+
+Use `snapshot` instead of `release` for the pinned source profile.
+The [gallery](examples/authored_gallery.rs) emits a JSON bundle of complete
+scenes and a library for the browser checks:
+
+```bash
+cargo run --locked -p excalidraw-document --example authored_gallery -- snapshot > gallery.json
+```
+
+## Documentation
+
+- [API reference](https://docs.rs/excalidraw-document)
+- [Editor compatibility checks](https://github.com/sagikazarmark/excalidraw-rs/tree/main/compatibility/document)
+
+## Feature flags
+
+No features are enabled by default.
+
+| Feature | Default | Description |
+|---|:---:|---|
+| `embedded` | | Embed and extract scene JSON in PNG and SVG files; adds compression, CRC, base64, and XML support |
+
+```bash
+cargo add excalidraw-document --features embedded
 ```
 
 ## Contracts
@@ -92,14 +137,16 @@ Use `author.batch` to apply multiple edits with **one candidate clone and one fi
 validation**:
 
 ```rust
-# use excalidraw_document::*;
-# fn update(author: &mut SceneAuthor<'_>) -> Result<(), Error> {
-author.batch(|batch| {
-    batch.replace_text(&"label".into(), TextContent::plain("Updated", 84_u64.into(), 25_u64.into()))?;
-    batch.bind_label(&"label".into(), &"box".into())?;
-    Ok(())
-})
-# }
+use excalidraw_document::{Error, SceneAuthor, TextContent};
+
+fn update(author: &mut SceneAuthor<'_>) -> Result<(), Error> {
+    author.batch(|batch| {
+        let text = TextContent::plain("Updated", 84_u64.into(), 25_u64.into());
+        batch.replace_text(&"label".into(), text)?;
+        batch.bind_label(&"label".into(), &"box".into())?;
+        Ok(())
+    })
+}
 ```
 
 The callback queues owned arguments; operations execute in order after it returns.
@@ -130,17 +177,19 @@ the intermediate document. Empty batches are no-ops; metadata policies are uncha
 ```rust
 use excalidraw_document::{Document, Element, ElementKind, Profile, TextContent, element};
 
-let profile = Profile::V0_18_1;
-let mut shape = Element::new(ElementKind::Rectangle, profile, "box".into(), 1_u64.into())?;
-shape.set(element::WIDTH, 120_u64.into())?;
-shape.set(element::HEIGHT, 60_u64.into())?;
-let mut text = Element::new(ElementKind::Text, profile, "label".into(), 1_u64.into())?;
-text.set_text_content(TextContent::plain("Hello", 60_u64.into(), 25_u64.into()))?;
-let mut document = Document::new("my-generator");
-let mut author = document.author(profile)?;
-author.insert(vec![shape, text])?;
-author.bind_label(&"label".into(), &"box".into())?;
-# Ok::<(), excalidraw_document::Error>(())
+fn main() -> Result<(), excalidraw_document::Error> {
+    let profile = Profile::V0_18_1;
+    let mut shape = Element::new(ElementKind::Rectangle, profile, "box".into(), 1_u64.into())?;
+    shape.set(element::WIDTH, 120_u64.into())?;
+    shape.set(element::HEIGHT, 60_u64.into())?;
+    let mut text = Element::new(ElementKind::Text, profile, "label".into(), 1_u64.into())?;
+    text.set_text_content(TextContent::plain("Hello", 60_u64.into(), 25_u64.into()))?;
+    let mut document = Document::new("my-generator");
+    let mut author = document.author(profile)?;
+    author.insert(vec![shape, text])?;
+    author.bind_label(&"label".into(), &"box".into())?;
+    Ok(())
+}
 ```
 
 `Element::set_path` updates local points and their bounds atomically for lines,
@@ -149,15 +198,7 @@ unchanged. `elbow_arrow` uses it. `sticky_note` accepts size and initializes its
 height baseline with a nontransparent default color. `Element::authored` rejects
 profile-incompatible creation metadata and invalid revision/timestamp integers.
 
-Run the complete Rust-only diagram example:
-
-```sh
-cargo run -p excalidraw-document --example authored_diagram -- release > diagram.excalidraw
-# Use "snapshot" for the pinned source profile.
-```
-
-The example creates two labeled boxes and a bound arrow, then replaces a label's
-content. Both pinned browser suites load this output, check relationship/path/order
+Both pinned browser suites load the diagram example, check relationship/path/order
 invariants, move a container and its connected arrow, open the replaced text in the
 native editor, edit it, and save/reopen it. Caller-supplied fixed-point geometry may
 still be normalized by upstream; the example explicitly supplies the snapshot's
@@ -199,14 +240,7 @@ policy. Repeated insertions retain internal bindings without cross-copy identiti
 Resources are passed separately; native library JSON has no standard files field.
 See method rustdoc for selection expansion, identity and diagnostic-path policies.
 
-The `authored_gallery` example emits a JSON bundle of complete scenes and a library
-for the browser suite:
-
-```sh
-cargo run -p excalidraw-document --example authored_gallery -- snapshot > gallery.json
-```
-
-It exercises every persisted kind plus image crop/flip, freehand resize, multiline
+The `authored_gallery` example exercises every persisted kind plus image crop/flip, freehand resize, multiline
 editing, frame/group movement, isolated copies, library loading, elbow fixed
 segments, sticky growth/shrink, and historical tombstone load/save policies.
 
@@ -257,21 +291,17 @@ segments, sticky growth/shrink, and historical tombstone load/save policies.
   `unconfirmed_element_paths` reports known documentation gaps, not a complete
   server validator. No HTTP, authentication, CAS or reconciliation is implemented.
 
-The crate has no renderer, HTTP client, async runtime, font assets or filesystem
-overwrite policy. Default features remain empty; only embedded transport adds
-compression/base64/XML dependencies.
+## Limitations
 
-Run `cargo test -p excalidraw-document`. The workspace's
-`compatibility/document/` runner compares native projections with both pinned
-editors in Chromium. Source provenance and detailed plans live under `docs/` in
-the repository.
+The crate has no renderer, HTTP client, async runtime, font assets or filesystem
+overwrite policy.
 
 ## License
 
 Licensed under either of
 
-- Apache License, Version 2.0 ([LICENSE-APACHE](LICENSE-APACHE) or <http://www.apache.org/licenses/LICENSE-2.0>)
-- MIT license ([LICENSE-MIT](LICENSE-MIT) or <http://opensource.org/licenses/MIT>)
+- Apache License, Version 2.0 ([LICENSE-APACHE](LICENSE-APACHE) or <https://www.apache.org/licenses/LICENSE-2.0>)
+- MIT license ([LICENSE-MIT](LICENSE-MIT) or <https://opensource.org/licenses/MIT>)
 
 at your option.
 

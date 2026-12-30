@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { focusVertex } from "./interactions.mjs";
 
 export async function verifyFills(page, results, compareScenes, names = ["area", "pie", "donut"]) {
   const report = {};
@@ -46,12 +47,11 @@ export async function verifyFills(page, results, compareScenes, names = ["area",
       const outerMid = area ? 2 : Math.floor((fill.points.length-1)/(donut ? 4 : 2));
       const indices = donut ? [outerMid, fill.points.length-2-outerMid, 0] : [outerMid, 0];
       for (const index of indices) {
-        const [dx,dy] = fill.points[index];
-        await page.evaluate(async ({fill,dx,dy}) => {
-          await window.checks.load(JSON.stringify({type:"excalidraw",version:2,elements:[{...fill, groupIds:[]}],appState:{},files:{}}));
-          window.editor.updateScene({appState:{zoom:{value:8},scrollX:75-fill.x-dx,scrollY:50-fill.y-dy}});
-        }, {fill,dx,dy});
+        await page.evaluate(fill => window.checks.load(JSON.stringify({
+          type: "excalidraw", version: 2, elements: [{ ...fill, groupIds: [] }], appState: {}, files: {},
+        })), fill);
         await page.waitForFunction(id => window.editor.getSceneElements().length === 1 && window.editor.getSceneElements()[0].id === id, fill.id);
+        await focusVertex(page, fill, index);
         await page.mouse.click(950, 700);
         await page.keyboard.press("Control+a");
         await page.getByRole("button", {name:"Edit line",exact:true}).click();

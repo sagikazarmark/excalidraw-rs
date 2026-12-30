@@ -6,7 +6,7 @@ default:
     @just --list --unsorted
 
 # Run all pull request checks.
-ci: fmt check clippy test doc build audit check-fonts compatibility
+ci: fmt actionlint check clippy test doc build audit deny check-fonts compatibility
 
 # Build the workspace.
 build:
@@ -15,6 +15,10 @@ build:
 # Check formatting.
 fmt:
     cargo fmt --all --check
+
+# Lint GitHub Actions workflows.
+actionlint:
+    actionlint
 
 # Check all feature combinations, including the transport without a provider.
 check:
@@ -37,6 +41,10 @@ doc:
 # Audit Cargo.lock for security advisories.
 audit:
     cargo audit
+
+# Check dependency policies. The audit recipe covers advisories.
+deny:
+    cargo deny --workspace --locked check bans licenses sources
 
 # Run all browser checks in the pinned Playwright image.
 compatibility: charts document

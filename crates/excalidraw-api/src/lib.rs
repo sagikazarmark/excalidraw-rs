@@ -100,7 +100,6 @@
 //! The API is public beta and its own documentation reserves the right to change
 //! payloads and response shapes. Response models therefore retain unknown fields
 //! in an `extra` map rather than failing, while request bodies stay exact.
-#![forbid(unsafe_code)]
 
 // The README's example is a contract too, and nothing compiled it.
 // `cfg(doctest)` compiles its fences without prepending the README to the

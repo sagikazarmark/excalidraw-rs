@@ -34,7 +34,7 @@ coverage; remote activation is not part of these native-edit checks.
 
 From the workspace, with Docker running:
 
-```sh
+```bash
 devenv shell -- just document           # both profiles
 devenv shell -- just document-release
 devenv shell -- just document-snapshot
@@ -47,7 +47,7 @@ install the harness with `npm ci --prefix compatibility`, clone Excalidraw separ
 dependencies with `npx --yes yarn@1.22.22 install --frozen-lockfile --ignore-scripts`.
 Use the Node environment from `compatibility/shell.nix` for installation and runs:
 
-```sh
+```bash
 nix-shell compatibility/shell.nix --run 'EXCALIDRAW_SOURCE=/tmp/opencode/excalidraw-source node compatibility/document/audit.mjs'
 nix-shell compatibility/shell.nix --run 'EXCALIDRAW_SOURCE=/tmp/opencode/excalidraw-source node compatibility/document/run.mjs'
 ```
@@ -72,7 +72,7 @@ PNG/SVG transport checks, in addition to the normal Rust-authored gallery. These
 exercise real pointer/keyboard/text-editor operations. They do not claim every
 possible routing or editing permutation.
 
-```sh
+```bash
 nix-shell compatibility/shell.nix --run 'DOCUMENT_EXTENDED=1 node compatibility/document/run.mjs'
 nix-shell compatibility/shell.nix --run 'DOCUMENT_EXTENDED=1 EXCALIDRAW_SOURCE=/tmp/opencode/excalidraw-source node compatibility/document/run.mjs'
 ```
