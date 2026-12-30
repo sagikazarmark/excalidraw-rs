@@ -76,7 +76,7 @@ nix-shell compatibility/shell.nix --run 'DOCUMENT_EXTENDED=1 EXCALIDRAW_SOURCE=/
 ```
 
 The [Dagger workflows](../../docs/dagger.md) use the official
-`mcr.microsoft.com/playwright:v1.51.1-noble` image with Chromium **134.0.6998.35**,
+`mcr.microsoft.com/playwright:v1.66.1-noble` image with Chromium **161.0.8219.4**,
 not the Nix Chromium above. They build static Rust helpers separately and select
 them with `DOCUMENT_EXAMPLES_DIR`; direct local runs fall back to Cargo. Historical
 acceptance runs on this browser are recorded in [Dagger history](../../docs/dagger-history.md).

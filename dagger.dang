@@ -114,8 +114,8 @@ type ExcalidrawRs {
 
     let result = Dagger
       .container
-      .from("python:3.13.7-slim-trixie")
-      .withExec(["pip", "install", "--no-cache-dir", "fonttools==4.63.0", "brotli==1.1.0"])
+      .from("python:3.13.18-slim-trixie")
+      .withExec(["pip", "install", "--no-cache-dir", "fonttools==4.69.1", "brotli==1.2.1"])
       .withWorkdir("/work/src")
       .withDirectory(".", fonts)
       .withDirectory("/work/output", Dagger.directory)
@@ -159,8 +159,8 @@ type CompatibilityChecks {
   let examples: Directory!
   let rustContainer: Container!
 
-  let playwrightVersion: String! = "v1.51.1-noble"
-  let expectedChromium: String! = "134.0.6998.35"
+  let playwrightVersion: String! = "v1.66.1-noble"
+  let expectedChromium: String! = "161.0.8219.4"
 
   new(source: Directory!, examples: Directory!, rustContainer: Container!) {
     self.source = source
@@ -357,7 +357,7 @@ type DocumentCompatibilityChecks {
   let snapshotSource: Directory! {
     Dagger
       .container
-      .from("node:24.19.0-trixie-slim")
+      .from("node:24.24.0-trixie-slim")
       .withDirectory(
         "/opt/excalidraw",
         Dagger

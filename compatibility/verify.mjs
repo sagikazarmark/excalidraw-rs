@@ -46,7 +46,7 @@ const assertEverySuiteIsSelectable = () =>
 // dagger.dang pins the browser through its Playwright image; this fallback is
 // for local runs and must name the same build, or local evidence and CI
 // evidence are not comparable.
-const expectedBrowser = process.env.EXPECTED_CHROMIUM_VERSION || "134.0.6998.35";
+const expectedBrowser = process.env.EXPECTED_CHROMIUM_VERSION || "161.0.8219.4";
 assert.match(expectedBrowser, /^\d+\.\d+\.\d+\.\d+$/, "expected an exact pinned browser version");
 
 const server = spawn(process.execPath, ["node_modules/vite/bin/vite.js", "--host", "127.0.0.1", "--port", "5173", "--strictPort"], { cwd: import.meta.dirname, stdio: "inherit" });
