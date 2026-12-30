@@ -1,14 +1,23 @@
 # Native browser checks
 
-For the complete current fixture generation and browser checks, run
-`dagger check excalidraw-rs:compatibility:charts:full`; see [Dagger workflows](../docs/dagger.md).
-The [release guide](../docs/releasing.md#verification) covers workspace/package
-verification. [Phase 2](../docs/phase-2/README.md) retains historical typography evidence.
+From the repository root, with Docker running:
+
+```sh
+devenv shell -- just compatibility    # all charts and both document profiles
+devenv shell -- just charts           # all chart suites
+devenv shell -- just charts links     # or composition, library, callouts
+devenv shell -- just examples         # generate chart fixtures without a browser
+```
+
+Each run creates a fresh directory under `compatibility/results/`. Chart runs
+build the examples and generate their fixtures there, leaving `output/` alone.
+The [document checks](document/README.md) use static Rust helpers. CI uploads
+the results on failure.
 
 This directory is test-only; Rust export has no Node/browser runtime dependency.
-The pinned editor runs locally using its own font assets. `npm ci` uses the lock
-file; `shell.nix` supplies the exact browser and Node. The runner verifies browser
-version and fails when any accepted geometry/type/text check fails.
+The pinned Playwright container runs `npm ci` and serves the editor with its own
+font assets. Keep the image in `run.sh`, `playwright-core` in `package.json`
+and the Chromium version in `verify.mjs` in sync.
 
 Phase 3 also requires `cargo run --locked --example two_series -- <fresh-directory>`
 and `SERIES_DIR=<that-directory>` (default `output/two-series`). `groups.mjs` exercises

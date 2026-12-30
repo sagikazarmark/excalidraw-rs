@@ -1,0 +1,30 @@
+name: Live API
+
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: devenv shell -- bash -eo pipefail {0}
+
+jobs:
+  live:
+    name: OpenAPI drift
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up devenv
+        uses: sagikazarmark/setup-devenv@e37feb35a23781b60257c52d6ecdffb1dfbd3247 # v0.5.0
+
+      - name: Compare the live API with the reviewed snapshot
+        run: just api-drift

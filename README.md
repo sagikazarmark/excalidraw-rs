@@ -1,6 +1,6 @@
 # excalidraw-rs
 
-[![GitHub Workflow Status](https://img.shields.io/github/actions/workflow/status/sagikazarmark/excalidraw-rs/dagger.yaml?style=flat-square)](https://github.com/sagikazarmark/excalidraw-rs/actions/workflows/dagger.yaml)
+[![GitHub Workflow Status](https://img.shields.io/github/actions/workflow/status/sagikazarmark/excalidraw-rs/ci.yaml?style=flat-square)](https://github.com/sagikazarmark/excalidraw-rs/actions/workflows/ci.yaml)
 [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/sagikazarmark/excalidraw-rs/badge?style=flat-square)](https://securityscorecards.dev/viewer/?uri=github.com/sagikazarmark/excalidraw-rs)
 [![crates.io](https://img.shields.io/crates/v/excaliplot?style=flat-square)](https://crates.io/crates/excaliplot)
 [![docs.rs](https://img.shields.io/docsrs/excaliplot?style=flat-square)](https://docs.rs/excaliplot)
@@ -92,7 +92,10 @@ library items, and source links with runnable examples.
   [plotters-excalidraw](https://docs.rs/plotters-excalidraw),
   [excalidraw-document](https://docs.rs/excalidraw-document).
   Build locally with `cargo doc --locked --workspace --no-deps --open`.
-- [Dagger workflows](docs/dagger.md) — run the full checks with `devenv shell dagger check`.
+- Run `devenv shell -- just` to list recipes, or `devenv shell -- just ci` for all
+  pull request checks. The browser and font checks require Docker.
+- `just api-drift` compares the live Excalidraw Plus API with the reviewed fixture.
+  The [Live API workflow](.github/workflows/live.yaml) runs weekly and on demand.
 - [Releasing](docs/releasing.md) — version policy, verification, and publication order.
 
 ## License

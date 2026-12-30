@@ -3,8 +3,10 @@
 `Excalifont-Regular.ttf` is a lossless WOFF2 decompression of the Latin shard
 `Excalifont-Regular-a88b72a24fb54c9f94e3b5fdaa7481c9.woff2` distributed in
 Excalidraw `v0.18.1`, release commit
-`a2ec2889babf7d2295469c6d90ebe77fae57df84`. The Git resolution is pinned in
-`dagger.lock`. This is the same Latin metrics asset originally obtained from
+`a2ec2889babf7d2295469c6d90ebe77fae57df84`. From the workspace root, run
+`devenv shell -- just check-fonts` to compare the decompressed bytes, or
+`devenv shell -- just fonts` to regenerate the asset. Both require Docker.
+This is the same Latin metrics asset originally obtained from
 `@excalidraw/excalidraw@0.18.0`. The font is Version 1.000, 1000 units/em.
 Decompressed TTF SHA-256:
 `41dcb99eb97e75def56795d26e34fba0172a0683026b9f8bcf6421951a782d53`.

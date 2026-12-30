@@ -1,0 +1,152 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  CARGO_TERM_COLOR: always
+
+defaults:
+  run:
+    shell: devenv shell -- bash -eo pipefail {0}
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+
+    steps:
+      - &checkout
+        name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - &devenv
+        name: Set up devenv
+        uses: sagikazarmark/setup-devenv@e37feb35a23781b60257c52d6ecdffb1dfbd3247 # v0.5.0
+
+      - &rust-cache
+        name: Set up Rust cache
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+          cmd-format: devenv shell -- {0}
+
+      - name: Build
+        run: just build
+
+  fmt:
+    name: Format
+    runs-on: ubuntu-latest
+
+    steps:
+      - *checkout
+      - *devenv
+
+      - name: Check formatting
+        run: just fmt
+
+  check:
+    name: Check
+    runs-on: ubuntu-latest
+
+    steps:
+      - *checkout
+      - *devenv
+      - *rust-cache
+
+      - name: Check feature combinations
+        run: just check
+
+  clippy:
+    name: Clippy
+    runs-on: ubuntu-latest
+
+    steps:
+      - *checkout
+      - *devenv
+      - *rust-cache
+
+      - name: Clippy
+        run: just clippy
+
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+
+    steps:
+      - *checkout
+      - *devenv
+      - *rust-cache
+
+      - name: Run tests
+        run: just test
+
+  doc:
+    name: Doc
+    runs-on: ubuntu-latest
+
+    steps:
+      - *checkout
+      - *devenv
+      - *rust-cache
+
+      - name: Build documentation
+        run: just doc
+
+  audit:
+    name: Audit
+    runs-on: ubuntu-latest
+
+    steps:
+      - *checkout
+      - *devenv
+
+      - name: Audit dependencies
+        run: just audit
+
+  fonts:
+    name: Fonts
+    runs-on: ubuntu-latest
+
+    steps:
+      - *checkout
+      - *devenv
+
+      - name: Verify the Excalifont metrics asset
+        run: just check-fonts
+
+  compatibility:
+    name: Compatibility (${{ matrix.suite }})
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [charts, document-release, document-snapshot]
+
+    steps:
+      - *checkout
+      - *devenv
+      - *rust-cache
+
+      - name: Check editor compatibility
+        run: just ${{ matrix.suite }}
+
+      - name: Upload failure evidence
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: compatibility-${{ matrix.suite }}
+          path: compatibility/results/
+          retention-days: 5

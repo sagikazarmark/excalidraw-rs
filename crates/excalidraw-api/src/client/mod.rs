@@ -98,6 +98,10 @@ pub(crate) fn ensure_provider() {
     ONCE.call_once(|| {
         // An error means another crate installed one first, which is equally
         // good: the guarantee is that *a* provider exists, not that it is ours.
+        #[allow(
+            deprecated,
+            reason = "provider-ring explicitly selects ring without aws-lc-sys"
+        )]
         let _ = rustls::crypto::ring::default_provider().install_default();
     });
 }
