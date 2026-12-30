@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { waitForSelection } from "./interactions.mjs";
+import { focusVertex, waitForSelection } from "./interactions.mjs";
 
 export async function verifyBands(page, results, compareScenes) {
   const json = await readFile(process.env.BANDS_FILE || path.join(import.meta.dirname, "../output/bands.excalidraw"), "utf8");
@@ -79,9 +79,7 @@ export async function verifyBands(page, results, compareScenes) {
   for (const index of [2, 9, 0]) {
     const [dx, dy] = fill.points[index];
     await load(JSON.stringify({ type: "excalidraw", version: 2, elements: [fill], appState: {}, files: {} }));
-    await page.evaluate(({ fill, dx, dy }) => window.editor.updateScene({ appState: {
-      zoom: { value: 8 }, scrollX: 75 - fill.x - dx, scrollY: 50 - fill.y - dy,
-    } }), { fill, dx, dy });
+    await focusVertex(page, fill, index);
     await page.mouse.click(950, 700);
     await page.keyboard.press("Control+a");
     await page.getByRole("button", { name: "Edit line", exact: true }).click();
