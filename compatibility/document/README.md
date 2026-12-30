@@ -32,15 +32,17 @@ Reports include `authoredGallery`; `authored-gallery-*.json` artifacts capture
 Rust input, load, mount, edits and reopen results. AI/embed kinds have loader/data
 coverage; remote activation is not part of these native-edit checks.
 
-From the workspace:
+From the workspace, with Docker running:
 
 ```sh
-nix-shell compatibility/shell.nix --run 'npm ci --prefix compatibility'
-nix-shell compatibility/shell.nix --run 'node compatibility/document/run.mjs'
+devenv shell -- just document           # both profiles
+devenv shell -- just document-release
+devenv shell -- just document-snapshot
 ```
 
-The released target resolves from the lockfile to **0.18.1**. For the snapshot,
-clone Excalidraw separately and check out exactly
+The released target resolves from the lockfile to **0.18.1**. The snapshot
+recipe fetches and audits the source automatically. For a direct Node run,
+install the harness with `npm ci --prefix compatibility`, clone Excalidraw separately and check out exactly
 `afa3a653fc5d2b742adcbd5a6063187b056d2419`, fetch tag `v0.18.1`, then install its
 dependencies with `npx --yes yarn@1.22.22 install --frozen-lockfile --ignore-scripts`.
 Use the Node environment from `compatibility/shell.nix` for installation and runs:
@@ -75,19 +77,14 @@ nix-shell compatibility/shell.nix --run 'DOCUMENT_EXTENDED=1 node compatibility/
 nix-shell compatibility/shell.nix --run 'DOCUMENT_EXTENDED=1 EXCALIDRAW_SOURCE=/tmp/opencode/excalidraw-source node compatibility/document/run.mjs'
 ```
 
-The [Dagger workflows](../../docs/dagger.md) use the official
-`mcr.microsoft.com/playwright:v1.51.1-noble` image with Chromium **134.0.6998.35**,
-not the Nix Chromium above. They build static Rust helpers separately and select
-them with `DOCUMENT_EXAMPLES_DIR`; direct local runs fall back to Cargo. Historical
-acceptance runs on this browser are recorded in [Dagger history](../../docs/dagger-history.md).
+The [browser runner](../run.sh) uses the official
+`mcr.microsoft.com/playwright:v1.66.1-noble` image with Chromium **161.0.8219.4**.
+It builds static Rust helpers separately and selects them with
+`DOCUMENT_EXAMPLES_DIR`; direct local runs fall back to Cargo.
 
-Dagger runs both profiles **with extended mode enabled**, including bidirectional
+`just document` runs both profiles **with extended mode enabled**, including bidirectional
 PNG/SVG transport and the JS-authored editing corpus. Harness assertions and process
-exit status determine success. Diagnostic evidence exports also default to extended mode.
+exit status determine success.
 Numbered `extended-*.json` artifacts retain native input/save/reopen stages and
 Rust/editor PNG/SVG payloads and extracted documents. Extended failures retain the
 error, completed stages and best-effort scene/screenshot evidence.
-
-```sh
-devenv shell dagger check excalidraw-rs:compatibility:document
-```

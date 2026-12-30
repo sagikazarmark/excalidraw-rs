@@ -40,6 +40,7 @@ export async function verifySteps(page, results, compareScenes) {
     // Scroll each panel into the same viewport for actual selection and editing.
     const scrollY = 100 - panel[0].y;
     await page.evaluate(scrollY => window.editor.updateScene({ appState: { scrollY } }), scrollY);
+    await page.waitForFunction(y => window.editor.getAppState().scrollY === y, scrollY);
     await page.mouse.click(100 + title.x + title.width / 2, scrollY + title.y + title.height / 2);
     await waitForSelection(page, panel.map(e => e.id));
     await page.keyboard.press("ArrowRight");

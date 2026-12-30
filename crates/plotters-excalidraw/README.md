@@ -73,9 +73,9 @@ sibling frames. Primitive emission appends checked records directly, avoiding a
 whole-scene clone/validation for every mark. Font measurement, paint conversion,
 bounds, drawing scopes and failed-drawing export protection remain backend-owned.
 
-From the workspace, run `devenv shell dagger check excalidraw-rs:compatibility:charts` for native
+From the workspace, run `devenv shell -- just charts` for native
 composition, library, callout and link/provenance acceptance with freshly generated
-fixtures, plus full chart acceptance. These checks also run as part of the root `dagger check` workflow.
+fixtures, plus full chart acceptance. These checks also run as part of `just ci`.
 
 Run `cargo run -p plotters-excalidraw --example plotters_chart` to generate
 `output/plotters-chart.excalidraw` with ordinary Plotters code.

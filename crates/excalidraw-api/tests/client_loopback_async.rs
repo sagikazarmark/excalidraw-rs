@@ -16,9 +16,9 @@
 #![cfg(feature = "client")]
 
 use excalidraw_api::{
-    ApiKey, Client, ClientConfig, PageRequest, SceneId,
+    ApiKey, Client, ClientConfig, PageRequest,
     model::NewCollection,
-    op::{CreateCollection, ListCollections, PatchSceneContent, ReplaceSceneContent},
+    op::{CreateCollection, ListCollections},
 };
 
 mod common;
@@ -358,7 +358,10 @@ async fn a_documented_error_envelope_becomes_an_api_error_with_its_status() {
 #[cfg(feature = "retry")]
 mod retry {
     use super::*;
-    use excalidraw_api::{Backoff, RetryPolicy};
+    use excalidraw_api::{
+        Backoff, RetryPolicy, SceneId,
+        op::{PatchSceneContent, ReplaceSceneContent},
+    };
     use std::time::Duration;
 
     fn immediate(max_retries: u32) -> RetryPolicy {
