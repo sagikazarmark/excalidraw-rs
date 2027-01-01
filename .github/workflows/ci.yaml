@@ -24,6 +24,10 @@ jobs:
     name: Build
     runs-on: ubuntu-latest
 
+    environment:
+      name: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.CACHIX_CI_CACHE && 'cachix-ci' || '' }}
+      deployment: false
+
     steps:
       - &checkout
         name: Checkout repository
@@ -34,6 +38,10 @@ jobs:
       - &setup-devenv
         name: Set up devenv
         uses: sagikazarmark/setup-devenv@e37feb35a23781b60257c52d6ecdffb1dfbd3247 # v0.5.0
+        with:
+          cachix-cache: ${{ vars.CACHIX_CI_CACHE }}
+          cachix-auth-token: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.CACHIX_CI_CACHE && secrets.CACHIX_AUTH_TOKEN || '' }}
+          cachix-skip-push: ${{ github.event_name != 'push' || github.ref != 'refs/heads/main' || !vars.CACHIX_CI_CACHE || !secrets.CACHIX_AUTH_TOKEN }}
 
       - &rust-cache
         name: Set up Rust cache
@@ -57,7 +65,7 @@ jobs:
         run: just fmt
 
       - name: Lint workflows
-        run: just actionlint
+        run: just check-workflows
 
   check:
     name: Check
