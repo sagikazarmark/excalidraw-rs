@@ -1,6 +1,13 @@
 version: 2
 
 updates:
+  - package-ecosystem: npm
+    directory: /compatibility
+    schedule: {interval: daily}
+    groups:
+      compatibility:
+        patterns: ["*"]
+
   - package-ecosystem: cargo
     directory: /
     schedule:

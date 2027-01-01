@@ -6,7 +6,7 @@ default:
     @just --list --unsorted
 
 # Run all pull request checks.
-ci: fmt actionlint check clippy test doc build audit deny check-fonts compatibility
+ci: fmt check-workflows check clippy test doc build audit deny check-fonts compatibility
 
 # Build the workspace.
 build:
@@ -92,3 +92,7 @@ api-drift:
         sha256sum "$pinned" "$live"
         exit 1
     fi
+
+# Validate GitHub Actions workflows.
+check-workflows:
+    just actionlint
