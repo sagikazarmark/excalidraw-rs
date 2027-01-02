@@ -88,11 +88,11 @@ jobs:
       - *setup-devenv
       - *rust-cache
 
-      - name: Clippy
+      - name: Run Clippy
         run: just clippy
 
   test:
-    name: Test
+    name: Tests
     runs-on: ubuntu-latest
 
     steps:
@@ -104,7 +104,7 @@ jobs:
         run: just test
 
   doc:
-    name: Doc
+    name: Docs
     runs-on: ubuntu-latest
 
     steps:
@@ -126,7 +126,7 @@ jobs:
       - name: Audit dependencies
         run: just audit
 
-      - name: Check dependency policies
+      - name: Check dependencies
         run: just deny
 
   fonts:
